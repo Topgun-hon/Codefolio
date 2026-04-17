@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { exploreController } from "../controllers/explore.controller";
+import * as exploreController from '@/controllers/explore.controller'
 
 const router = Router();
 
-router.get("/", exploreController.getExplore);
-router.get("/search", exploreController.searchProjects);
+router.get("/search", exploreController.search);
+router.get("/tranding", exploreController.trending);
+router.get("/recommend", exploreController.recommended)
 
 export default router;
