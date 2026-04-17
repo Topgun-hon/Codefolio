@@ -23,11 +23,8 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
 app.use("/explore", exploreRoutes);
 app.use("/assistant", assistantRoutes);
-app.use("/", assistantRoutes);
-
 
 app.use(errorMiddleware);
 

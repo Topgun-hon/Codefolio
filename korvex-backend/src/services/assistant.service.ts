@@ -19,6 +19,7 @@ export const generateResponse = async (message: string) => {
         temperature: 0.7,
       },
     }),
+    
   });
 
   type HFResponse = {
@@ -28,23 +29,24 @@ export const generateResponse = async (message: string) => {
   const data = (await response.json()) as HFResponse;
   const result = data?.[0]?.generated_text;
   return result || "No response from AI";
-  
+
 };
 
-export const saveChat = async (
-  userId: string,
-  message: string,
-  response: string,
-) => {
-  return await Chat.create({
-    userId,
-    message,
-    response,
-  });
-};
+// export const saveChat = async (
+//   userId: string,
+//   message: string,
+//   response: string,
+// ) => {
+//   return await Chat.create({
+//     userId,
+//     message,
+//     response,
+//   });
+//};
 
-export const handleChat = async (userId: string, message: string) => {
+export const handleChat = async (_userId: string, message: string) => {
   const aiResponse = await generateResponse(message);
+  return aiResponse;
 
-  return await saveChat(userId, message, aiResponse);
+  // return await saveChat(userId, message, aiResponse);
 };
