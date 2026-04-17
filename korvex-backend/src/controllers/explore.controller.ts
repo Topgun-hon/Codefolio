@@ -1,21 +1,36 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
+import * as exploreService from '@/services/explore.service'
 
-export const exploreController = {
-  getExplore: async (req: Request, res: Response) => {
-    try {
-      // Implementation here
-      res.status(200).json({ message: "Get explore data" });
-    } catch (error) {
-      res.status(500).json({ error: error });
-    }
-  },
+export const search = async (req: Request, res: Response, next: NextFunction) => {
+  try {
 
-  searchProjects: async (req: Request, res: Response) => {
-    try {
-      // Implementation here
-      res.status(200).json({ message: "Search results" });
-    } catch (error) {
-      res.status(500).json({ error: error });
-    }
-  },
-};
+    const query = req.query.query as string
+
+    const result = await exploreService.searchProjects(query)
+    res.status(200).json(result)
+
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const trending = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const trendingProjects = await exploreService.getTrendingProjects()
+    res.status(200).json(trendingProjects)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const recommended = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    //Mock user interests 
+    const userInterests = ['AI', 'Web', 'Cibersecurity']
+    const recommendedProjects = await exploreService.getRecommendedProjects(userInterests)
+    res.status(200).json(recommendedProjects)
+
+  } catch (error) {
+    next(error)
+  }
+}
