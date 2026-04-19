@@ -1,6 +1,6 @@
+import Groq from "groq-sdk";
+import { IProject, Project } from "@/models/project.model";
 
-import Anthropic from "@anthropic-ai/sdk";
-import { IProject } from "../models/project.model";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface ConversationMessage {
@@ -24,7 +24,7 @@ export interface StreamCallbacks {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = "llama-3.3-70b-versatile"; // Best free model on Groq
 const MAX_TOKENS = 1024;
 
 const SYSTEM_PROMPT = `You are a smart project management assistant.
@@ -42,10 +42,6 @@ When project data is provided, refer to it specifically in your responses.`;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/**
- * Formats an IProject document into a readable context block
- * that Claude can reason about clearly.
- */
 function formatProjectContext(projects: IProject[]): string {
   if (!projects.length) return "";
 
@@ -69,42 +65,26 @@ function formatProjectContext(projects: IProject[]): string {
 // ─── Service ──────────────────────────────────────────────────────────────────
 
 export class AssistantService {
-  private client: Anthropic;
+  private client: Groq;
   private sessions: Map<string, ConversationMessage[]>;
 
   constructor(apiKey?: string) {
-    this.client = new Anthropic({
-      apiKey: apiKey ?? process.env.ANTHROPIC_API_KEY,
+    this.client = new Groq({
+      apiKey: apiKey ?? process.env.GROQ_API_KEY,
     });
     this.sessions = new Map();
   }
 
-  // ── Single-turn: one-off question with project context ────────────────────
-
-  async ask(
-    userMessage: string,
-    projects: IProject[] = [],
+  /**
+   * Primary method called by the controller.
+   * Fetches the user's projects from MongoDB, then runs a multi-turn chat.
+   */
+  async handleChat(
+    userId: string,
+    message: string,
   ): Promise<AssistantResponse> {
-    const context = formatProjectContext(projects);
-    const content = context ? `${userMessage}\n${context}` : userMessage;
-
-    const response = await this.client.messages.create({
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content }],
-    });
-
-    const message =
-      response.content[0].type === "text" ? response.content[0].text : "";
-
-    return {
-      message,
-      usage: {
-        inputTokens: response.usage.input_tokens,
-        outputTokens: response.usage.output_tokens,
-      },
-    };
+    const projects = await Project.find({ userId });
+    return this.chat(userId, message, projects);
   }
 
   // ── Multi-turn: persistent conversation per session ───────────────────────
@@ -121,15 +101,13 @@ export class AssistantService {
 
     history.push({ role: "user", content });
 
-    const response = await this.client.messages.create({
+    const response = await this.client.chat.completions.create({
       model: MODEL,
       max_tokens: MAX_TOKENS,
-      system: SYSTEM_PROMPT,
-      messages: history,
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history],
     });
 
-    const assistantText =
-      response.content[0].type === "text" ? response.content[0].text : "";
+    const assistantText = response.choices[0]?.message?.content ?? "";
 
     history.push({ role: "assistant", content: assistantText });
     this.sessions.set(sessionId, history);
@@ -137,8 +115,37 @@ export class AssistantService {
     return {
       message: assistantText,
       usage: {
-        inputTokens: response.usage.input_tokens,
-        outputTokens: response.usage.output_tokens,
+        inputTokens: response.usage?.prompt_tokens ?? 0,
+        outputTokens: response.usage?.completion_tokens ?? 0,
+      },
+    };
+  }
+
+  // ── Single-turn: one-off question with project context ────────────────────
+
+  async ask(
+    userMessage: string,
+    projects: IProject[] = [],
+  ): Promise<AssistantResponse> {
+    const context = formatProjectContext(projects);
+    const content = context ? `${userMessage}\n${context}` : userMessage;
+
+    const response = await this.client.chat.completions.create({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content },
+      ],
+    });
+
+    const message = response.choices[0]?.message?.content ?? "";
+
+    return {
+      message,
+      usage: {
+        inputTokens: response.usage?.prompt_tokens ?? 0,
+        outputTokens: response.usage?.completion_tokens ?? 0,
       },
     };
   }
@@ -156,19 +163,24 @@ export class AssistantService {
     try {
       let fullText = "";
 
-      const stream = this.client.messages.stream({
+      const stream = await this.client.chat.completions.create({
         model: MODEL,
         max_tokens: MAX_TOKENS,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content }],
+        stream: true,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content },
+        ],
       });
 
-      stream.on("text", (chunk) => {
-        fullText += chunk;
-        callbacks.onText(chunk);
-      });
+      for await (const chunk of stream) {
+        const text = chunk.choices[0]?.delta?.content ?? "";
+        if (text) {
+          fullText += text;
+          callbacks.onText(text);
+        }
+      }
 
-      await stream.finalMessage();
       callbacks.onDone(fullText);
     } catch (err) {
       callbacks.onError(err instanceof Error ? err : new Error(String(err)));
@@ -177,7 +189,6 @@ export class AssistantService {
 
   // ── Utility helpers ───────────────────────────────────────────────────────
 
-  /** Generate a concise 2-sentence summary of a single project */
   async summarizeProject(project: IProject): Promise<string> {
     const { message } = await this.ask(
       "Give me a 2-sentence summary of this project and its current state.",
@@ -186,7 +197,6 @@ export class AssistantService {
     return message;
   }
 
-  /** Suggest 3 actionable next steps for a project */
   async suggestNextActions(project: IProject): Promise<string> {
     const { message } = await this.ask(
       "Suggest 3 actionable next steps the team should take for this project.",
@@ -195,7 +205,6 @@ export class AssistantService {
     return message;
   }
 
-  /** Generate a status report across multiple projects */
   async generateStatusReport(projects: IProject[]): Promise<string> {
     const { message } = await this.ask(
       "Generate a brief status report for all the projects listed below.",

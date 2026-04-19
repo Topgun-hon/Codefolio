@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import * as assistantService from "../services/assistant.service";
+import { assistantService } from "@/services/assistant.service";
 
 export const chat = async (req: Request, res: Response) => {
   try {
@@ -7,7 +7,7 @@ export const chat = async (req: Request, res: Response) => {
 
     if (!userId || !message) {
       return res.status(400).json({
-        error: "userId and message are required"
+        error: "userId and message are required",
       });
     }
 
@@ -15,9 +15,9 @@ export const chat = async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      data: result
+      data: result,
     });
   } catch (err) {
-    res.status(500).json({ error: "AI failed" });
+    res.status(500).json({ error: "AI request failed" });
   }
 };
