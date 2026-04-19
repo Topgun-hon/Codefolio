@@ -1,6 +1,7 @@
 import mongoose from "mongoose"
 import { Project } from "@/models/project.model";
 import dotenv from "dotenv";
+import { connectDB } from "@/config/db";
 
 dotenv.config();
 
@@ -21,24 +22,13 @@ const projects = [
     title: "API Integration",
     description: "Integrate third-party payment and shipping APIs into the existing backend.",
     userId: USER_ID,
-  },
-  {
-    title: "Database Migration",
-    description: "Migrate legacy MySQL data to MongoDB and validate data integrity.",
-    userId: USER_ID,
-  },
-  {
-    title: "Admin Dashboard",
-    description: "Build an internal admin panel for managing users, projects, and analytics.",
-    userId: USER_ID,
-  },
+  }
 ];
 
 async function seed() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI as string);
-    console.log("✅ Connected to MongoDB");
-
+    await connectDB()
+    
     // Clear existing projects for this user to avoid duplicates
     await Project.deleteMany({ userId: USER_ID });
     console.log("🗑️  Cleared existing projects for user:", USER_ID);
