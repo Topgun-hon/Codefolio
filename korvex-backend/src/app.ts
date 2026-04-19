@@ -9,6 +9,7 @@ import assistantRoutes from "./routes/assistant.routes";
 //import { Router } from "express";
 import { errorMiddleware } from "./middleware/error.middleware";
 import exploreRoutes from "./routes/explore.routes";
+import uploadsRoutes from "./routes/uploads.routes"
 
 
 const app = express();
@@ -25,6 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/explore", exploreRoutes);
 app.use("/assistant", assistantRoutes);
+app.use("/uploads", uploadsRoutes);
 
 app.use(errorMiddleware);
 
