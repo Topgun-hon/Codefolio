@@ -6,6 +6,7 @@ import { connectDB } from "@/config/db";
 dotenv.config();
 
 const USER_ID = "user_001"; // Change this to match your test userId
+const USER_ID2 = "user_002"; // Change this to match your test userId
 
 const projects = [
   {
@@ -22,6 +23,11 @@ const projects = [
     title: "API Integration",
     description: "Integrate third-party payment and shipping APIs into the existing backend.",
     userId: USER_ID,
+  },
+  {
+    title: "Chat application",
+    description: "Develop a real-time chat application for user-to-user communication.",
+    userId: USER_ID2,
   }
 ];
 

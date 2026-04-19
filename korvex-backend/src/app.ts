@@ -1,15 +1,15 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+dotenv.config();
 import morgan from "morgan";
 import helmet from "helmet";
-import eploreRoutes from "./routes/explore.routes";
+//import eploreRoutes from "./routes/explore.routes";
 import assistantRoutes from "./routes/assistant.routes";
-import { Router } from "express";
+//import { Router } from "express";
 import { errorMiddleware } from "./middleware/error.middleware";
 import exploreRoutes from "./routes/explore.routes";
-import { connectDB } from "./config/db";
-dotenv.config();
+
 
 const app = express();
 app.use(morgan("dev"));
