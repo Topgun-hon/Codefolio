@@ -35,7 +35,6 @@ You can:
 Always be concise, actionable, and professional.
 When project data is provided, refer to it specifically in your responses.`;
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function formatProjectContext(projects: IProject[]): string {
   if (!projects.length) return "";
@@ -57,8 +56,6 @@ function formatProjectContext(projects: IProject[]): string {
   return `\n\n--- User Projects ---\n${formatted}\n---------------------`;
 }
 
-// ─── Service ──────────────────────────────────────────────────────────────────
-
 export class AssistantService {
   private client: Groq;
   private sessions: Map<string, ConversationMessage[]>;
@@ -70,10 +67,7 @@ export class AssistantService {
     this.sessions = new Map();
   }
 
-  /**
-   * Primary method called by the controller.
-   * Fetches the user's projects from MongoDB, then runs a multi-turn chat.
-   */
+
   async handleChat(
     userId: string,
     message: string,
@@ -82,7 +76,6 @@ export class AssistantService {
     return this.chat(userId, message, projects);
   }
 
-  // ── Multi-turn: persistent conversation per session ───────────────────────
 
   async chat(
     sessionId: string,
@@ -116,8 +109,6 @@ export class AssistantService {
     };
   }
 
-  // ── Single-turn: one-off question with project context ────────────────────
-
   async ask(
     userMessage: string,
     projects: IProject[] = [],
@@ -145,7 +136,6 @@ export class AssistantService {
     };
   }
 
-  // ── Streaming: token-by-token response ───────────────────────────────────
 
   async stream(
     userMessage: string,
@@ -182,7 +172,6 @@ export class AssistantService {
     }
   }
 
-  // ── Utility helpers ───────────────────────────────────────────────────────
 
   async summarizeProject(project: IProject): Promise<string> {
     const { message } = await this.ask(
@@ -208,7 +197,6 @@ export class AssistantService {
     return message;
   }
 
-  // ── Session management ────────────────────────────────────────────────────
 
   clearSession(sessionId: string): void {
     this.sessions.delete(sessionId);
@@ -218,7 +206,5 @@ export class AssistantService {
     return this.sessions.get(sessionId) ?? [];
   }
 }
-
-// ─── Singleton export ─────────────────────────────────────────────────────────
 
 export const assistantService = new AssistantService();
