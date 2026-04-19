@@ -47,6 +47,14 @@ function formatProjectContext(projects: IProject[]): string {
         `  Owner (userId): ${p.userId}`,
         `  Created: ${p.createdAt.toDateString()}`,
         `  Updated: ${p.updatedAt.toDateString()}`,
+        `  Status: ${p.status ?? "N/A"}`,
+        p.tags ? `  Tags: ${p.tags.join(", ")}` : null,
+        p.problemStatement ? `  Problem: ${p.problemStatement}` : null,
+        `  Solution: ${p.solution}`,
+        p.technologies ? `  Technologies: ${p.technologies.join(", ")}` : null,
+        `  Team: ${p.teamMembers ? p.teamMembers.join(", ") : "N/A"}`,
+        p.repositoryLink ? `  Repo: ${p.repositoryLink}` : null,
+        p.liveDemoLink ? `  Demo: ${p.liveDemoLink}` : null,
       ]
         .filter(Boolean)
         .join("\n"),
