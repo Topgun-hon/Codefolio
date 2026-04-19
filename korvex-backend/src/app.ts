@@ -8,7 +8,7 @@ import assistantRoutes from "./routes/assistant.routes";
 import { Router } from "express";
 import { errorMiddleware } from "./middleware/error.middleware";
 import exploreRoutes from "./routes/explore.routes";
-
+import { connectDB } from "./config/db";
 dotenv.config();
 
 const app = express();
@@ -25,6 +25,8 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/explore", exploreRoutes);
 app.use("/assistant", assistantRoutes);
+
+connectDB();
 
 app.use(errorMiddleware);
 
