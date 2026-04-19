@@ -1,13 +1,10 @@
 import Groq from "groq-sdk";
 import { IProject, Project } from "@/models/project.model";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 export interface ConversationMessage {
   role: "user" | "assistant";
   content: string;
 }
-
 export interface AssistantResponse {
   message: string;
   usage: {
@@ -15,16 +12,14 @@ export interface AssistantResponse {
     outputTokens: number;
   };
 }
-
 export interface StreamCallbacks {
   onText: (chunk: string) => void;
   onDone: (fullText: string) => void;
   onError: (error: Error) => void;
 }
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 
-const MODEL = "llama-3.3-70b-versatile"; // Best free model on Groq
+const MODEL = "llama-3.3-70b-versatile";
 const MAX_TOKENS = 1024;
 
 const SYSTEM_PROMPT = `You are a smart project management assistant.
