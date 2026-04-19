@@ -70,7 +70,7 @@ export class AssistantService {
 
   constructor(apiKey?: string) {
     this.client = new Groq({
-      apiKey: apiKey || process.env.GROQ_API_KEY,
+      apiKey: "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"
     });
     this.sessions = new Map();
   }

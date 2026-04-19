@@ -26,8 +26,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/explore", exploreRoutes);
 app.use("/assistant", assistantRoutes);
 
-connectDB();
-
 app.use(errorMiddleware);
 
 export default app;

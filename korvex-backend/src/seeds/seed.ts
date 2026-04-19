@@ -28,7 +28,7 @@ const projects = [
 async function seed() {
   try {
     await connectDB()
-    
+
     // Clear existing projects for this user to avoid duplicates
     await Project.deleteMany({ userId: USER_ID });
     console.log("🗑️  Cleared existing projects for user:", USER_ID);
